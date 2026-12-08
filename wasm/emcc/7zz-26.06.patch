@@ -1,0 +1,11 @@
+--- 7zsrc-pristine-CPP/Windows/System.cpp	2026-04-26 07:00:00.000000000 -0400
++++ b/CPP/Windows/System.cpp
+@@ -358,6 +358,8 @@
+   #elif defined(__FreeBSD_kernel__) && defined(__GLIBC__)
+   // GNU/kFreeBSD Debian
+   // fixme
++  #elif defined(__EMSCRIPTEN__)
++  // emscripten has no sysinfo(): keep the default size (2 GiB on wasm32)
+   #else
+ 
+   struct sysinfo info;

@@ -1,0 +1,10 @@
+{
+  "name": "7z-wasm",
+  "version": "26.06.0",
+  "description": "7-Zip 26.06 compiled to WASM with Emscripten, in the shape of use-strict/7z-wasm 1.2.0",
+  "main": "7zz.umd.js",
+  "module": "7zz.es6.js",
+  "types": "index.d.ts",
+  "license": "LGPL-2.1-or-later",
+  "files": ["7zz.umd.js", "7zz.es6.js", "7zz.wasm", "index.d.ts", "License.txt", "unRarLicense.txt"]
+}

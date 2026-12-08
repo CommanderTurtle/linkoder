@@ -7,13 +7,13 @@
     "verify": "bun build.mjs --verify"
   },
   "dependencies": {
-    "7z-wasm": "1.2.0",
-    "jszip": "3.10.2",
-    "mime": "4.1.0",
-    "nanotar": "0.3.0",
-    "pako": "3.0.2"
+    "7z-wasm": "file:./wasm/pkg",
+    "jszip": "^3.10.2",
+    "mime": "^4.1.2",
+    "nanotar": "^0.3.0",
+    "pako": "^3.0.3"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "^0.28.2"
   }
 }

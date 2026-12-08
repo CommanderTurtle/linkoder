@@ -87,7 +87,7 @@ if (require.main === module) {
   save(join(tmp, "worker.js"), entry);
   await build({entryPoints:[join(tmp,"worker.js")], platform:"node", target:"node18", format:"cjs",
     bundle:true, minify:true, legalComments:"none", define:{window:"undefined", "import.meta.url":"undefined"}, outfile:join(out,"worker.cjs")});
-  copyFileSync(join(here,"node_modules/7z-wasm/7zz.wasm"),join(out,"7zz.wasm"));
+  copyFileSync(join(here,"wasm/pkg/7zz.wasm"),join(out,"7zz.wasm"));
   if (verify) {
     const digest = (data) => createHash("sha256").update(data).digest("hex");
     const tree = readdirSync(src, {recursive: true}).filter(f => statSync(join(src, f)).isFile()).sort()

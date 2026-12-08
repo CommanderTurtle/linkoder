@@ -124,13 +124,13 @@ bun build.mjs --out /path/to/my/app/bin/linkoding # writes straight into an app
 bun build.mjs --verify                           # build, then state the shas out loud
 ```
 
-A fresh clone plus `bun install` is enough to rebuild: `build.mjs` reads the encoder sources it carries under `src/`.
+A fresh clone plus `bun install` is enough to rebuild: `build.mjs` reads the encoder sources it carries under `src/`, and `dist/7zz.wasm` is copied from the vendored `wasm/pkg/7zz.wasm`. `wasm/build.sh` rebuilds that one from the 7-Zip release pinned in `wasm/VERSION` (toolchain in `wasm/Dockerfile`), so moving to a newer 7-Zip is one version line, not a hunt through a package manager.
 
 `--verify` states the shas of this build out loud, one per line:
 
 ```text
-worker.cjs 020f4714c4aa01a7bce41bf40f6388141b768a4a3533c47be64dc9a0f1e20227
-7zz.wasm e16c6997e2eaa89575c0dd1f305074be629c3f4d87246244d37fd19debc8a285
+worker.cjs 5cc7a0e14c3da529749443ee663f208565aaa26396d5a1f702565dba9b389a52
+7zz.wasm 423e448df9da108db4807d443a729752651667e06477392fa16545b5277f7caa
 src 7cdfeee61afeea4dde23a0a37bd30aa10b5b3f206edabcae0ef7968d24ace423
 ```
 
@@ -138,7 +138,7 @@ Two artifact hashes, then one digest over every file in `src/`, which is the pro
 
 `dist/` is committed here for reuse in any project. So long as the distribution notes where it came from and may be relicensed under any open-license applicable to AGPL, such as MIT or Apache in your project.
 
-The very same same `dist/7zz.wasm` is the one [github pages](https://github.com/CommanderTurtle/orc/blob/main/app/make/wasm/7zz.wasm) serves at `app/make/wasm/7zz.wasm`, so the binary can be checked against that page rather than only against npm.
+The `dist/7zz.wasm` here is the vendored build under `wasm/pkg/`. The [github pages](https://github.com/CommanderTurtle/orc/blob/main/app/make/wasm/7zz.wasm) copy at `app/make/wasm/7zz.wasm` is still the 7-Zip 24.09 binary that `7z-wasm` 1.2.0 shipped, until the make app adopts this one; encoding through either one has been checked to give the same bytes for the same archive, so the two are interchangeable for every archive this route reads.
 
 ## Provenance
 
@@ -152,7 +152,7 @@ The very same same `dist/7zz.wasm` is the one [github pages](https://github.com/
 
 ## Dependencies
 
-Pinned exactly, and bundled into `worker.cjs` unless noted: `7z-wasm` 1.2.0, `jszip` 3.10.2, `pako` 3.0.2, `mime` 4.1.0, `nanotar` 0.3.0. `esbuild` 0.28.2 is used for bundling and ships nothing. jszip 3.10.2 is its last release and drags its own `pako` 1.0.11 plus a `readable-stream` 2.3.8 chain, which is why two pakos are installed: the Make envelope deflates through the pinned pako 3, jszip's zip internals use their own.
+Ranges in `package.json`, exact versions in `bun.lock`: the lockfile plus `bun install --frozen-lockfile` is what makes a build reproducible, and `bun outdated` / `bun update` is what moves it. Bundled into `worker.cjs` unless noted: `jszip` 3.10.2, `pako` 3.0.3, `mime` 4.1.2, `nanotar` 0.3.0, and `wasm/pkg` (`7z-wasm` 26.06.0) whose JavaScript is only the WASM loader. `esbuild` 0.28.2 is used for bundling and ships nothing. jszip 3.10.2 is its last release and drags its own `pako` 1.0.11 plus a `readable-stream` 2.3.8 chain, which is why two pakos are installed: the Make envelope deflates through the pinned pako 3, jszip's zip internals use their own. Nothing else in the tree reaches a network or a shell, so `bun audit`'s clean run is a statement about the registry packages only: 7-Zip's own decoder bugs are fixed by re-running `wasm/build.sh` at a newer release, which is why that version is written down rather than implied.
 
 Due to the static nature of this repository, expect vulnerabilities to be near-nonexistent, as the shipped encoder remains completely static in the end. See [security.md](https://github.com/p2r3/convert/blob/5c61a8e1100b70b1ccaf497966e73c0e25158b75/SECURITY.md) for securely reporting any future issue.
 
@@ -161,17 +161,16 @@ Due to the static nature of this repository, expect vulnerabilities to be near-n
 
 | package | used for | notice |
 | --- | --- | --- |
-| 7z-wasm 1.2.0, 7zz.wasm | 7-Zip decoding for archive to Markdown | 7-Zip Copyright (C) 1999-2015 Igor Pavlov; the unRAR restriction applies, all copyrights to original unRAR code are owned by Alexander Roshal |
+| 7zz.wasm and its loader in `wasm/pkg` (7-Zip 26.06, built here from the ip7z/7zip source; `index.d.ts` from 7z-wasm 1.2.0) | 7-Zip decoding for archive to Markdown | 7-Zip Copyright (C) 1999-2026 Igor Pavlov; the unRAR restriction applies, all copyrights to original unRAR code are owned by Alexander Roshal |
 | jszip 3.10.2 | zip members in combined Markdown | Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso |
-| pako 3.0.2, and the copy vendored in ln.kr | deflate in the Make envelope and in the text codecs | Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn |
-| mime 4.1.0 | MIME of a shared file | Copyright (c) 2023 Robert Kieffer |
+| pako 3.0.3, and the copy vendored in ln.kr | deflate in the Make envelope and in the text codecs | Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn |
+| mime 4.1.2 | MIME of a shared file | Copyright (c) 2023 Robert Kieffer |
 | nanotar 0.3.0 | tar members in combined Markdown | Copyright (c) Pooya Parsa |
 | lie 3.3.0, immediate 3.0.6, setimmediate 1.0.5 | jszip promises and timers | Copyright (c) 2014-2018 Calvin Metcalf, Jordan Harband; Copyright (c) 2012 Barnesandnoble.com, llc, Donavon West, Domenic Denicola, Brian Cavalier |
 | readable-stream 2.3.8, string_decoder 1.1.1, core-util-is 1.0.3 | jszip node stream shim | Copyright Node.js contributors |
 | inherits 2.0.4, safe-buffer 5.1.2, util-deprecate 1.0.2, process-nextick-args 2.0.1 | jszip stream shim | Copyright (c) Isaac Z. Schlueter; Copyright (c) Feross Aboukhadijeh; Copyright (c) 2014 Nathan Rajlich; Copyright (c) 2015 Calvin Metcalf |
 | isarray 1.0.0 | jszip stream shim, ships no license file in its tarball | MIT per its repository |
 | esbuild 0.28.2 | bundling only | Copyright (c) 2020 Evan Wallace |
-| readline-sync 1.4.10 | 7z-wasm command line only | Copyright (c) 2019 anseki |
 
 Each package's own terms live in its own repository and tarball.
 
